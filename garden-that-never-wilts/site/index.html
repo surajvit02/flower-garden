@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Garden that never wilts</title>
+<meta name="claude:search" content="An interactive 3D flower garden you can walk around in. Tap a flower to learn its name and meaning, plant your own, move from golden hour to night, fly above the field, and have fireflies write your message under the moon. Includes the full source code to read and copy. A WebGL flower field, digital bouquet and garden toy.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Figtree:wght@500;700&family=Great+Vibes&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="3D flower garden. Arrow keys walk and turn. Enter taps or plants in the middle of the view."></canvas>
+
+<header id="title">
+  <h1>The garden that never wilts</h1>
+  <p id="hint">Drag to look around. Tap a flower to meet it.</p>
+</header>
+
+<div id="tag" hidden><b id="tagName"></b><span id="tagMeans"></span></div>
+<div id="toast" role="status"></div>
+
+<section id="panel" aria-live="off" hidden>
+  <div data-panel="time">
+    <div class="row seg" id="times">
+      <button data-hour="0">Golden hour</button><button data-hour="0.5">Sunset</button><button data-hour="1">Night</button>
+    </div>
+    <label class="row" for="hour">Earlier<input id="hour" type="range" min="0" max="1" step="0.01" value="0" aria-label="Time of evening">Later</label>
+  </div>
+  <div data-panel="plant">
+    <p><b id="seedName"></b> selected. Tap the garden to plant it.</p>
+    <div id="seeds" class="scroll" role="group" aria-label="Choose a flower"></div>
+    <div class="row">
+      <button id="scatter">Scatter 10</button><button id="undo">Undo</button><button id="clear">Remove mine</button><button id="bed">Empty the meadow</button>
+    </div>
+  </div>
+  <div data-panel="message">
+    <label for="msg">Fireflies will write</label>
+    <input id="msg" maxlength="24" value="for you" autocomplete="off" spellcheck="false" placeholder="A name or a few words">
+    <div class="row">
+      <span id="inks" class="row" role="group" aria-label="Firefly colour"></span>
+      <button id="hearts" aria-pressed="true">Hearts</button>
+      <button id="show" class="main">Show in the sky</button>
+    </div>
+  </div>
+  <div data-panel="view">
+    <div class="row">
+      <div id="pad" role="group" aria-label="Walk">
+        <button data-walk="1,0" aria-label="Walk forward"><svg viewBox="0 0 20 20"><path d="M10 4l6 9H4z"/></svg></button>
+        <button data-walk="0,-1" aria-label="Walk left"><svg viewBox="0 0 20 20"><path d="M4 10l9-6v12z"/></svg></button>
+        <button data-walk="-1,0" aria-label="Walk back"><svg viewBox="0 0 20 20"><path d="M10 16L4 7h12z"/></svg></button>
+        <button data-walk="0,1" aria-label="Walk right"><svg viewBox="0 0 20 20"><path d="M16 10L7 4v12z"/></svg></button>
+      </div>
+      <div class="col">
+        <button id="air" aria-pressed="false">See from above</button>
+        <button id="home">Back to start</button>
+      </div>
+    </div>
+    <label class="row" for="wind">Still<input id="wind" type="range" min="0" max="3" step="0.1" value="1" aria-label="Breeze">Breezy</label>
+    <p class="note">You can also scroll or pinch to walk, or use the arrow keys.</p>
+  </div>
+</section>
+
+<nav id="dock" aria-label="Garden controls">
+  <button data-open="time"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Time</button>
+  <button data-open="plant"><svg viewBox="0 0 24 24"><path d="M12 22V11M12 15c-5 0-7-3-7-6 4 0 7 2 7 6zM12 12c0-5 3-8 7-8 0 5-3 8-7 8z"/></svg>Plant</button>
+  <button data-open="message"><svg viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg>Message</button>
+  <button data-open="view"><svg viewBox="0 0 24 24"><path d="M2 12c3-5 6-7 10-7s7 2 10 7c-3 5-6 7-10 7s-7-2-10-7z"/><circle cx="12" cy="12" r="3"/></svg>View</button>
+  <button id="sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 9c1.5 2 1.5 4 0 6M19 6c3 4 3 8 0 12"/></svg>Sound</button>
+  <button id="code"><svg viewBox="0 0 24 24"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/></svg>Code</button>
+</nav>
+
+<dialog id="source" aria-labelledby="sourceTitle">
+  <div class="bar"><h2 id="sourceTitle">Source code</h2><button id="copy" class="main">Copy file</button><button id="close">Close</button></div>
+  <div id="files" class="scroll seg"></div>
+  <p id="about"></p>
+  <pre tabindex="0"><code id="text"></code></pre>
+</dialog>
+
+<div id="load">Planting the garden…</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="flowers.js"></script>
+<script src="garden.js"></script>
+<script src="sound.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
